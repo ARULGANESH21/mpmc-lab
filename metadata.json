@@ -1,0 +1,8 @@
+{
+  "name": "Virtual Microprocessor and Microcontroller Laboratory",
+  "description": "VIRTUAL MPMC LAB for Mechatronics Engineering (II/IV Semester): Interactive 8051 Microcontroller, Intel 8086 Microprocessor, and Arduino Uno R3 simulation, viva voce, online assessment, and automatic PDF lab record generation platform.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

@@ -175,6 +175,9 @@ html.light .bg-amber-500\/15:not(.theme-dark-surface *) {
 html.light .bg-cyan-500\/10:not(.theme-dark-surface *) {
   background-color: #ecfeff !important;
 }
+html.light .bg-rose-500\/10:not(.theme-dark-surface *) {
+  background-color: #fff1f2 !important;
+}
 
 /* Form controls */
 html.light input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not(.theme-dark-surface *),

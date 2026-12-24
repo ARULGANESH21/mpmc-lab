@@ -82,16 +82,24 @@ void loop() {
     result: 'Multiple LED interfacing operated accurately across pins D8–D10.',
     defaultCircuit: {
       components: [
-        { id: 'ledR', type: 'led-red', label: 'Red (D8)', x: 485, y: 292, rotation: 0 },
-        { id: 'ledG', type: 'led-green', label: 'Green (D9)', x: 615, y: 296, rotation: 0 },
-        { id: 'ledB', type: 'led-blue', label: 'Blue (D10)', x: 740, y: 296, rotation: 0 },
-        { id: 'r1', type: 'resistor', label: '1kΩ', x: 485, y: 400, rotation: 0 }
+        { id: 'r1', type: 'resistor', label: '1kΩ', x: 485, y: 390, rotation: 0 },
+        { id: 'r2', type: 'resistor', label: '1kΩ', x: 615, y: 390, rotation: 0 },
+        { id: 'r3', type: 'resistor', label: '1kΩ', x: 740, y: 390, rotation: 0 },
+        { id: 'ledR', type: 'led-red', label: 'Red (D8)', x: 485, y: 280, rotation: 0 },
+        { id: 'ledG', type: 'led-green', label: 'Green (D9)', x: 615, y: 286, rotation: 0 },
+        { id: 'ledB', type: 'led-blue', label: 'Blue (D10)', x: 740, y: 286, rotation: 0 }
       ],
       wires: [
         { id: 'w1', from: 'uno:D8', to: 'ledR:A', color: '#ef4444', kind: 'signal' },
-        { id: 'w2', from: 'uno:D9', to: 'ledG:A', color: '#16a34a', kind: 'signal' },
-        { id: 'w3', from: 'uno:D10', to: 'ledB:A', color: '#0284c7', kind: 'signal' },
-        { id: 'w4', from: 'ledR:K', to: 'uno:GND3', color: '#1e293b', kind: 'ground' }
+        { id: 'w2', from: 'ledR:K', to: 'r1:P1', color: '#ef4444', kind: 'signal' },
+        { id: 'w3', from: 'r1:P2', to: 'bb:BOT-L', color: '#1e293b', kind: 'ground' },
+        { id: 'w4', from: 'uno:D9', to: 'ledG:A', color: '#16a34a', kind: 'signal' },
+        { id: 'w5', from: 'ledG:K', to: 'r2:P1', color: '#16a34a', kind: 'signal' },
+        { id: 'w6', from: 'r2:P2', to: 'bb:BOT-L', color: '#1e293b', kind: 'ground' },
+        { id: 'w7', from: 'uno:D10', to: 'ledB:A', color: '#0284c7', kind: 'signal' },
+        { id: 'w8', from: 'ledB:K', to: 'r3:P1', color: '#0284c7', kind: 'signal' },
+        { id: 'w9', from: 'r3:P2', to: 'bb:BOT-R', color: '#1e293b', kind: 'ground' },
+        { id: 'w10', from: 'uno:GND3', to: 'bb:BOT-L', color: '#1e293b', kind: 'ground' }
       ]
     }
   },
@@ -127,14 +135,17 @@ void loop() {
     result: 'LED brightness modulation via hardware PWM was demonstrated live.',
     defaultCircuit: {
       components: [
-        { id: 'pot1', type: 'potentiometer', label: 'PWM Control', x: 485, y: 312, rotation: 0 },
-        { id: 'led1', type: 'led-green', label: 'PWM LED (D9)', x: 690, y: 295, rotation: 0 }
+        { id: 'pot1', type: 'potentiometer', label: 'PWM Control', x: 470, y: 312, rotation: 0 },
+        { id: 'res1', type: 'resistor', label: '1kΩ', x: 605, y: 312, rotation: 0 },
+        { id: 'led1', type: 'led-green', label: 'PWM LED (D9)', x: 725, y: 295, rotation: 0 }
       ],
       wires: [
-        { id: 'w1', from: 'uno:D9', to: 'led1:A', color: '#16a34a', kind: 'signal' },
-        { id: 'w2', from: 'uno:A0', to: 'pot1:SIG', color: '#f59e0b', kind: 'signal' },
-        { id: 'w3', from: 'uno:5V', to: 'pot1:VCC', color: '#ef4444', kind: 'power' },
-        { id: 'w4', from: 'uno:GND', to: 'pot1:GND', color: '#1e293b', kind: 'ground' }
+        { id: 'w1', from: 'uno:D9', to: 'res1:P1', color: '#16a34a', kind: 'signal' },
+        { id: 'w2', from: 'res1:P2', to: 'led1:A', color: '#16a34a', kind: 'signal' },
+        { id: 'w3', from: 'led1:K', to: 'uno:GND3', color: '#1e293b', kind: 'ground' },
+        { id: 'w4', from: 'uno:A0', to: 'pot1:SIG', color: '#f59e0b', kind: 'signal' },
+        { id: 'w5', from: 'uno:5V', to: 'pot1:VCC', color: '#ef4444', kind: 'power' },
+        { id: 'w6', from: 'uno:GND', to: 'pot1:GND', color: '#1e293b', kind: 'ground' }
       ],
       initialSensors: { pot: 680 }
     }
@@ -173,13 +184,17 @@ void loop() {
     result: 'Potentiometer-controlled LED dimming operated with smooth real-time response.',
     defaultCircuit: {
       components: [
-        { id: 'pot1', type: 'potentiometer', label: '10kΩ Pot', x: 485, y: 312, rotation: 0 },
-        { id: 'ledB', type: 'led-blue', label: 'Blue LED (D6)', x: 690, y: 295, rotation: 0 }
+        { id: 'pot1', type: 'potentiometer', label: '10kΩ Pot', x: 470, y: 312, rotation: 0 },
+        { id: 'res1', type: 'resistor', label: '1kΩ', x: 605, y: 312, rotation: 0 },
+        { id: 'ledB', type: 'led-blue', label: 'Blue LED (D6)', x: 725, y: 295, rotation: 0 }
       ],
       wires: [
         { id: 'w1', from: 'uno:A0', to: 'pot1:SIG', color: '#f59e0b', kind: 'signal' },
-        { id: 'w2', from: 'uno:D6', to: 'ledB:A', color: '#0284c7', kind: 'signal' },
-        { id: 'w3', from: 'uno:5V', to: 'pot1:VCC', color: '#ef4444', kind: 'power' }
+        { id: 'w2', from: 'uno:5V', to: 'pot1:VCC', color: '#ef4444', kind: 'power' },
+        { id: 'w3', from: 'uno:GND', to: 'pot1:GND', color: '#1e293b', kind: 'ground' },
+        { id: 'w4', from: 'uno:D6', to: 'res1:P1', color: '#0284c7', kind: 'signal' },
+        { id: 'w5', from: 'res1:P2', to: 'ledB:A', color: '#0284c7', kind: 'signal' },
+        { id: 'w6', from: 'ledB:K', to: 'uno:GND3', color: '#1e293b', kind: 'ground' }
       ],
       initialSensors: { pot: 420 }
     }
@@ -226,9 +241,10 @@ void loop() {
       ],
       wires: [
         { id: 'w1', from: 'uno:D2', to: 'btn1:P1', color: '#f59e0b', kind: 'signal' },
-        { id: 'w2', from: 'uno:D13', to: 'res1:P1', color: '#0284c7', kind: 'signal' },
-        { id: 'w3', from: 'res1:P2', to: 'led1:A', color: '#16a34a', kind: 'signal' },
-        { id: 'w4', from: 'uno:GND', to: 'btn1:P2', color: '#1e293b', kind: 'ground' }
+        { id: 'w2', from: 'uno:5V', to: 'btn1:P2', color: '#ef4444', kind: 'power' },
+        { id: 'w3', from: 'uno:D13', to: 'res1:P1', color: '#0284c7', kind: 'signal' },
+        { id: 'w4', from: 'res1:P2', to: 'led1:A', color: '#16a34a', kind: 'signal' },
+        { id: 'w5', from: 'led1:K', to: 'uno:GND3', color: '#1e293b', kind: 'ground' }
       ]
     }
   },
@@ -304,12 +320,17 @@ void loop() {
     result: 'Potentiometer threshold interfacing functioned accurately.',
     defaultCircuit: {
       components: [
-        { id: 'pot1', type: 'potentiometer', label: '10kΩ Pot', x: 485, y: 312, rotation: 0 },
-        { id: 'led1', type: 'led-green', label: 'Limit LED', x: 690, y: 295, rotation: 0 }
+        { id: 'pot1', type: 'potentiometer', label: '10kΩ Pot', x: 470, y: 312, rotation: 0 },
+        { id: 'res1', type: 'resistor', label: '1kΩ', x: 605, y: 312, rotation: 0 },
+        { id: 'led1', type: 'led-green', label: 'Limit LED', x: 725, y: 295, rotation: 0 }
       ],
       wires: [
         { id: 'w1', from: 'uno:A0', to: 'pot1:SIG', color: '#f59e0b', kind: 'signal' },
-        { id: 'w2', from: 'uno:D11', to: 'led1:A', color: '#16a34a', kind: 'signal' }
+        { id: 'w2', from: 'uno:5V', to: 'pot1:VCC', color: '#ef4444', kind: 'power' },
+        { id: 'w3', from: 'uno:GND', to: 'pot1:GND', color: '#1e293b', kind: 'ground' },
+        { id: 'w4', from: 'uno:D11', to: 'res1:P1', color: '#16a34a', kind: 'signal' },
+        { id: 'w5', from: 'res1:P2', to: 'led1:A', color: '#16a34a', kind: 'signal' },
+        { id: 'w6', from: 'led1:K', to: 'uno:GND3', color: '#1e293b', kind: 'ground' }
       ],
       initialSensors: { pot: 700 }
     }
@@ -385,13 +406,17 @@ void loop() {
     result: 'LDR-based automatic street light controller responded immediately to ambient light changes.',
     defaultCircuit: {
       components: [
-        { id: 'ldr1', type: 'ldr', label: 'LDR (A1)', x: 485, y: 310, rotation: 0 },
-        { id: 'led1', type: 'led-green', label: 'Street Lamp', x: 690, y: 295, rotation: 0 }
+        { id: 'ldr1', type: 'ldr', label: 'LDR (A1)', x: 470, y: 310, rotation: 0 },
+        { id: 'res1', type: 'resistor', label: '1kΩ', x: 605, y: 310, rotation: 0 },
+        { id: 'led1', type: 'led-green', label: 'Street Lamp', x: 725, y: 295, rotation: 0 }
       ],
       wires: [
         { id: 'w1', from: 'uno:A1', to: 'ldr1:SIG', color: '#f59e0b', kind: 'signal' },
-        { id: 'w2', from: 'uno:D7', to: 'led1:A', color: '#16a34a', kind: 'signal' },
-        { id: 'w3', from: 'uno:5V', to: 'ldr1:VCC', color: '#ef4444', kind: 'power' }
+        { id: 'w2', from: 'uno:5V', to: 'ldr1:VCC', color: '#ef4444', kind: 'power' },
+        { id: 'w3', from: 'uno:GND', to: 'ldr1:GND', color: '#1e293b', kind: 'ground' },
+        { id: 'w4', from: 'uno:D7', to: 'res1:P1', color: '#16a34a', kind: 'signal' },
+        { id: 'w5', from: 'res1:P2', to: 'led1:A', color: '#16a34a', kind: 'signal' },
+        { id: 'w6', from: 'led1:K', to: 'uno:GND3', color: '#1e293b', kind: 'ground' }
       ],
       initialSensors: { ldr: 260 }
     }
@@ -436,13 +461,17 @@ void loop() {
     defaultCircuit: {
       components: [
         { id: 'us1', type: 'ultrasonic', label: 'HC-SR04', x: 560, y: 78, rotation: 0 },
-        { id: 'led1', type: 'led-red', label: 'Alert LED', x: 690, y: 295, rotation: 0 }
+        { id: 'res1', type: 'resistor', label: '1kΩ', x: 565, y: 300, rotation: 0 },
+        { id: 'led1', type: 'led-red', label: 'Alert LED', x: 700, y: 292, rotation: 0 }
       ],
       wires: [
         { id: 'w1', from: 'uno:5V', to: 'us1:VCC', color: '#ef4444', kind: 'power' },
         { id: 'w2', from: 'uno:D9', to: 'us1:TRIG', color: '#0284c7', kind: 'signal' },
         { id: 'w3', from: 'uno:D10', to: 'us1:ECHO', color: '#f59e0b', kind: 'signal' },
-        { id: 'w4', from: 'uno:GND3', to: 'us1:GND', color: '#1e293b', kind: 'ground' }
+        { id: 'w4', from: 'uno:GND3', to: 'us1:GND', color: '#1e293b', kind: 'ground' },
+        { id: 'w5', from: 'uno:D13', to: 'res1:P1', color: '#ef4444', kind: 'signal' },
+        { id: 'w6', from: 'res1:P2', to: 'led1:A', color: '#ef4444', kind: 'signal' },
+        { id: 'w7', from: 'led1:K', to: 'uno:GND3', color: '#1e293b', kind: 'ground' }
       ],
       initialSensors: { distanceCm: 18 }
     }
@@ -492,7 +521,12 @@ void loop() {
       wires: [
         { id: 'w1', from: 'uno:5V', to: 'dht1:VCC', color: '#ef4444', kind: 'power' },
         { id: 'w2', from: 'uno:D4', to: 'dht1:DATA', color: '#0284c7', kind: 'signal' },
-        { id: 'w3', from: 'uno:GND3', to: 'dht1:GND', color: '#1e293b', kind: 'ground' }
+        { id: 'w3', from: 'uno:GND3', to: 'dht1:GND', color: '#1e293b', kind: 'ground' },
+        { id: 'w4', from: 'uno:5V', to: 'lcd1:VCC', color: '#ef4444', kind: 'power' },
+        { id: 'w5', from: 'uno:GND3', to: 'lcd1:GND', color: '#1e293b', kind: 'ground' },
+        { id: 'w6', from: 'uno:D12', to: 'lcd1:RS', color: '#f59e0b', kind: 'signal' },
+        { id: 'w7', from: 'uno:D11', to: 'lcd1:E', color: '#16a34a', kind: 'signal' },
+        { id: 'w8', from: 'uno:D5', to: 'lcd1:D4', color: '#9333ea', kind: 'signal' }
       ],
       initialSensors: { temperature: 29, humidity: 64 }
     }
@@ -529,7 +563,8 @@ void loop() {
         { id: 'w1', from: 'uno:D12', to: 'lcd1:RS', color: '#f59e0b', kind: 'signal' },
         { id: 'w2', from: 'uno:D11', to: 'lcd1:E', color: '#16a34a', kind: 'signal' },
         { id: 'w3', from: 'uno:D5', to: 'lcd1:D4', color: '#0284c7', kind: 'signal' },
-        { id: 'w4', from: 'uno:5V', to: 'lcd1:VCC', color: '#ef4444', kind: 'power' }
+        { id: 'w4', from: 'uno:5V', to: 'lcd1:VCC', color: '#ef4444', kind: 'power' },
+        { id: 'w5', from: 'uno:GND3', to: 'lcd1:GND', color: '#1e293b', kind: 'ground' }
       ]
     }
   },
@@ -570,8 +605,10 @@ void loop() {
       wires: [
         { id: 'w1', from: 'uno:D9', to: 'srv1:SIG', color: '#f59e0b', kind: 'signal' },
         { id: 'w2', from: 'uno:A0', to: 'pot1:SIG', color: '#0284c7', kind: 'signal' },
-        { id: 'w3', from: 'uno:5V', to: 'srv1:VCC', color: '#ef4444', kind: 'power' },
-        { id: 'w4', from: 'uno:GND3', to: 'srv1:GND', color: '#1e293b', kind: 'ground' }
+        { id: 'w3', from: 'uno:5V', to: 'pot1:VCC', color: '#ef4444', kind: 'power' },
+        { id: 'w4', from: 'uno:GND', to: 'pot1:GND', color: '#1e293b', kind: 'ground' },
+        { id: 'w5', from: 'uno:5V', to: 'srv1:VCC', color: '#ef4444', kind: 'power' },
+        { id: 'w6', from: 'uno:GND3', to: 'srv1:GND', color: '#1e293b', kind: 'ground' }
       ],
       initialSensors: { pot: 600 }
     }
@@ -617,10 +654,15 @@ void loop() {
       wires: [
         { id: 'w1', from: 'uno:D5', to: 'q1:B', color: '#0284c7', kind: 'signal' },
         { id: 'w2', from: 'uno:A0', to: 'pot1:SIG', color: '#f59e0b', kind: 'signal' },
-        { id: 'w3', from: 'bat1:POS', to: 'bb:BOT+L', color: '#ef4444', kind: 'power' },
-        { id: 'w4', from: 'bat1:NEG', to: 'bb:BOT-L', color: '#1e293b', kind: 'ground' },
-        { id: 'w5', from: 'uno:5V', to: 'mtr1:M+', color: '#ef4444', kind: 'power' },
-        { id: 'w6', from: 'q1:E', to: 'bb:TOP-R', color: '#1e293b', kind: 'ground' }
+        { id: 'w3', from: 'uno:5V', to: 'pot1:VCC', color: '#ef4444', kind: 'power' },
+        { id: 'w4', from: 'uno:GND', to: 'pot1:GND', color: '#1e293b', kind: 'ground' },
+        { id: 'w5', from: 'bat1:POS', to: 'bb:BOT+L', color: '#ef4444', kind: 'power' },
+        { id: 'w6', from: 'bat1:NEG', to: 'bb:BOT-L', color: '#1e293b', kind: 'ground' },
+        { id: 'w7', from: 'uno:GND', to: 'bb:BOT-L', color: '#1e293b', kind: 'ground' },
+        { id: 'w8', from: 'uno:GND3', to: 'bb:TOP-L', color: '#1e293b', kind: 'ground' },
+        { id: 'w9', from: 'uno:5V', to: 'mtr1:M+', color: '#ef4444', kind: 'power' },
+        { id: 'w10', from: 'mtr1:M-', to: 'q1:C', color: '#9333ea', kind: 'signal' },
+        { id: 'w11', from: 'q1:E', to: 'bb:TOP-R', color: '#1e293b', kind: 'ground' }
       ],
       initialSensors: { pot: 750 }
     }

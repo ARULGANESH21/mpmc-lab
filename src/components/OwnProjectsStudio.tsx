@@ -167,7 +167,7 @@ export const OwnProjectsStudio: React.FC = () => {
     logEndRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
   }, [cmdLog]);
 
-  // Continuous loop tick for Arduino when Running
+  // Continuous loop tick for Arduino when Running (re-evaluates immediately when wiring changes)
   useEffect(() => {
     if (!running || activeProject.platform !== 'arduino') return;
     const sketch = compileArduinoSketch(activeProject.code);
@@ -176,11 +176,15 @@ export const OwnProjectsStudio: React.FC = () => {
       setStatusMsg(sketch.errors[0].message);
       return;
     }
+    const circuitRef = {
+      components: activeProject.components as CircuitComponentDef[],
+      wires: activeProject.wires
+    };
     const timer = window.setInterval(() => {
-      setArdState((prev) => stepArduinoLoop(prev, sketch, ardSensors));
+      setArdState((prev) => stepArduinoLoop(prev, sketch, ardSensors, circuitRef));
     }, 650);
     return () => window.clearInterval(timer);
-  }, [running, activeProject.platform, activeProject.code, ardSensors]);
+  }, [running, activeProject.platform, activeProject.code, activeProject.components, activeProject.wires, ardSensors]);
 
   const activeErrors = useMemo(() => {
     if (activeProject.platform === 'arduino') return compileArduinoSketch(activeProject.code).errors;
@@ -230,7 +234,14 @@ export const OwnProjectsStudio: React.FC = () => {
         appendLog('run', sk.errors[0].message, false);
         return;
       }
-      setArdState((prev) => stepArduinoLoop({ ...prev, compiled: true, running: true }, sk, ardSensors));
+      setArdState((prev) =>
+        stepArduinoLoop(
+          { ...prev, compiled: true, running: true },
+          sk,
+          ardSensors,
+          { components: activeProject.components as CircuitComponentDef[], wires: activeProject.wires }
+        )
+      );
       setRunning(true);
       setStatusMsg('Arduino sketch running live.');
       appendLog('run', 'Arduino loop started', true);
@@ -268,7 +279,10 @@ export const OwnProjectsStudio: React.FC = () => {
         setStatusMsg(sk.errors[0].message);
         return;
       }
-      const next = stepArduinoLoop(ardState, sk, ardSensors);
+      const next = stepArduinoLoop(ardState, sk, ardSensors, {
+        components: activeProject.components as CircuitComponentDef[],
+        wires: activeProject.wires
+      });
       setArdState(next);
       setStatusMsg(`Arduino loop tick #${next.loopTick} executed.`);
       appendLog('step', `Tick #${next.loopTick} · Motor=${next.dcMotorSpeed} · Servo=${next.servoAngle}°`, true);

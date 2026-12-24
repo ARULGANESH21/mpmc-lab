@@ -167,14 +167,15 @@ export const ExperimentWorkspace: React.FC<ExperimentWorkspaceProps> = ({
     };
   }, [experiment.id]);
 
-  // Arduino live loop interval when running
+  // Arduino live loop interval when running (re-evaluates immediately when wiring changes)
   useEffect(() => {
     if (experiment.moduleId !== 'arduino' || !ardState.running) return;
+    const circuitRef = { components: ardComponents, wires: ardWires };
     const id = window.setInterval(() => {
-      setArdState((prev) => stepArduinoLoop(prev, ardCompiled, ardSensors));
+      setArdState((prev) => stepArduinoLoop(prev, ardCompiled, ardSensors, circuitRef));
     }, 650);
     return () => window.clearInterval(id);
-  }, [experiment.moduleId, ardState.running, ardCompiled, ardSensors]);
+  }, [experiment.moduleId, ardState.running, ardCompiled, ardSensors, ardComponents, ardWires]);
 
   const handleCodeChange = (next: string) => {
     setCode(next);
@@ -240,7 +241,12 @@ export const ExperimentWorkspace: React.FC<ExperimentWorkspaceProps> = ({
         setArdState((prev) => ({ ...prev, compileErrors: c.errors, running: false }));
         return;
       }
-      const started = stepArduinoLoop({ ...createInitialArduinoState(), compiled: true, running: true }, c, ardSensors);
+      const started = stepArduinoLoop(
+        { ...createInitialArduinoState(), compiled: true, running: true },
+        c,
+        ardSensors,
+        { components: ardComponents, wires: ardWires }
+      );
       setArdState(started);
       onExecuted();
     }
@@ -268,7 +274,9 @@ export const ExperimentWorkspace: React.FC<ExperimentWorkspaceProps> = ({
       setState8086(next);
       if (next.halted) onExecuted();
     } else {
-      setArdState((prev) => stepArduinoLoop({ ...prev, compiled: true }, ardCompiled, ardSensors));
+      setArdState((prev) =>
+        stepArduinoLoop({ ...prev, compiled: true }, ardCompiled, ardSensors, { components: ardComponents, wires: ardWires })
+      );
       onExecuted();
     }
   };

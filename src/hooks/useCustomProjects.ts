@@ -45,7 +45,10 @@ void loop() {
       { id: 'w4', from: 'uno:D9', to: 'c_mtr1:M+', color: '#eab308', kind: 'signal' },
       { id: 'w5', from: 'c_mtr1:M-', to: 'uno:GND3', color: '#1e293b', kind: 'ground' },
       { id: 'w6', from: 'uno:A0', to: 'c_pot1:SIG', color: '#06b6d4', kind: 'signal' },
-      { id: 'w7', from: 'uno:D2', to: 'c_btn1:P1', color: '#22c55e', kind: 'signal' }
+      { id: 'w7', from: 'uno:5V', to: 'c_pot1:VCC', color: '#ef4444', kind: 'power' },
+      { id: 'w8', from: 'uno:GND', to: 'c_pot1:GND', color: '#1e293b', kind: 'ground' },
+      { id: 'w9', from: 'uno:D2', to: 'c_btn1:P1', color: '#22c55e', kind: 'signal' },
+      { id: 'w10', from: 'uno:5V', to: 'c_btn1:P2', color: '#ef4444', kind: 'power' }
     ],
     initialSensors: { pot: 640, ldr: 380, distanceCm: 25, temperature: 27, humidity: 60, buttonPressed: false },
     createdAt: '2026-01-15T10:00:00.000Z',

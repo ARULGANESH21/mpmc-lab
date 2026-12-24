@@ -10,7 +10,10 @@ import {
   Hand,
   RefreshCcw,
   Eraser,
-  Layers
+  Layers,
+  CheckCircle2,
+  AlertTriangle,
+  XCircle
 } from 'lucide-react';
 import { ARDUINO_COMPONENT_PALETTE, ARDUINO_HARDWARE_IMAGES } from '../../data/modulesMeta';
 import {
@@ -19,6 +22,7 @@ import {
   CircuitWireDef
 } from '../../types/lab';
 import { ArduinoSensors, ArduinoSimState } from '../../engines/simArduino';
+import { evaluateArduinoCircuit } from '../../engines/arduinoCircuitSolver';
 import { Arduino3DView } from './Arduino3DView';
 
 interface ArduinoWorkspaceProps {
@@ -264,7 +268,10 @@ const STARTER_PRESETS: StarterPreset[] = [
       { id: 'pk-4', from: 'res1:P2', to: 'led1:A', color: '#f59e0b', kind: 'signal' },
       { id: 'pk-5', from: 'led1:K', to: 'bb:TOP-R', color: '#1e293b', kind: 'ground' },
       { id: 'pk-6', from: 'uno:D2', to: 'btn1:P1', color: '#0284c7', kind: 'signal' },
+      { id: 'pk-6b', from: 'btn1:P2', to: 'bb:TOP+L', color: '#ef4444', kind: 'power' },
       { id: 'pk-7', from: 'uno:A0', to: 'pot1:SIG', color: '#9333ea', kind: 'signal' },
+      { id: 'pk-7b', from: 'pot1:VCC', to: 'bb:TOP+L', color: '#ef4444', kind: 'power' },
+      { id: 'pk-7c', from: 'pot1:GND', to: 'bb:TOP-L', color: '#1e293b', kind: 'ground' },
       { id: 'pk-8', from: 'uno:5V', to: 'bb:TOP+L', color: '#ef4444', kind: 'power' },
       { id: 'pk-9', from: 'uno:GND3', to: 'bb:TOP-L', color: '#1e293b', kind: 'ground' },
       { id: 'pk-10', from: 'uno:D5', to: 'mtr1:M+', color: '#0284c7', kind: 'signal' },
@@ -295,9 +302,13 @@ const STARTER_PRESETS: StarterPreset[] = [
     wires: [
       { id: 'mt-1', from: 'bat1:POS', to: 'bb:BOT+L', color: '#ef4444', kind: 'power' },
       { id: 'mt-2', from: 'bat1:NEG', to: 'bb:BOT-L', color: '#1e293b', kind: 'ground' },
-      { id: 'mt-3', from: 'uno:A0', to: 'pot1:SIG', color: '#f59e0b', kind: 'signal' },
-      { id: 'mt-4', from: 'uno:D5', to: 'mtr1:M+', color: '#0284c7', kind: 'signal' },
-      { id: 'mt-5', from: 'mtr1:M-', to: 'bb:TOP-R', color: '#1e293b', kind: 'ground' }
+      { id: 'mt-3', from: 'uno:5V', to: 'bb:TOP+L', color: '#ef4444', kind: 'power' },
+      { id: 'mt-4', from: 'uno:GND3', to: 'bb:TOP-L', color: '#1e293b', kind: 'ground' },
+      { id: 'mt-5', from: 'pot1:VCC', to: 'bb:TOP+L', color: '#ef4444', kind: 'power' },
+      { id: 'mt-6', from: 'pot1:GND', to: 'bb:TOP-L', color: '#1e293b', kind: 'ground' },
+      { id: 'mt-7', from: 'uno:A0', to: 'pot1:SIG', color: '#f59e0b', kind: 'signal' },
+      { id: 'mt-8', from: 'uno:D5', to: 'mtr1:M+', color: '#0284c7', kind: 'signal' },
+      { id: 'mt-9', from: 'mtr1:M-', to: 'bb:TOP-R', color: '#1e293b', kind: 'ground' }
     ]
   }
 ];
@@ -389,20 +400,41 @@ export const ArduinoWorkspace: React.FC<ArduinoWorkspaceProps> = ({
     []
   );
 
-  const getLedLevel = (comp: CircuitComponentDef): number => {
-    const directWire = wires.find(
-      (w) =>
-        w.to === `${comp.id}:A` ||
-        w.from === `${comp.id}:A` ||
-        w.to === `${comp.id}:P1`
-    );
-    if (directWire) {
-      const other = directWire.from.startsWith('uno:') ? directWire.from : directWire.to;
-      const pin = other.replace('uno:', '');
-      if (pin in simState.ledBrightness) return simState.ledBrightness[pin];
+  // Strictly evaluate physical circuit connectivity via Union-Find netlist solver
+  const evaluation = useMemo(
+    () => evaluateArduinoCircuit(components, wires, simState, sensors),
+    [components, wires, simState, sensors]
+  );
+
+  // Build an electrically-gated simState so 3D View also reflects real circuit connections
+  const effectiveSimState = useMemo<ArduinoSimState>(() => {
+    const anyMotor = Object.values(evaluation.motors);
+    const maxMotor = anyMotor.length > 0 ? Math.max(...anyMotor.map((m) => m.speed)) : 0;
+    const anyBuzzer = Object.values(evaluation.buzzers).find((b) => b.active);
+    const anyServo = Object.values(evaluation.servos).find((s) => s.powered);
+    const anyLcd = Object.values(evaluation.lcds).find((l) => l.powered);
+    const anySeg = Object.values(evaluation.sevenSegs).find((s) => s.powered);
+    const nextBrightness: Record<string, number> = {};
+    for (const [id, led] of Object.entries(evaluation.leds)) {
+      if (led.drivePin && led.level > 0) {
+        nextBrightness[led.drivePin] = Math.max(nextBrightness[led.drivePin] ?? 0, led.level);
+      }
+      if (id && led.level > 0) nextBrightness[id] = led.level;
     }
-    const vals = Object.values(simState.ledBrightness);
-    return vals.length > 0 ? Math.max(...vals) : 0;
+    return {
+      ...simState,
+      dcMotorSpeed: maxMotor,
+      buzzerActive: Boolean(anyBuzzer),
+      buzzerFreq: anyBuzzer?.freq ?? 0,
+      servoAngle: anyServo ? anyServo.angle : 90,
+      lcdLines: anyLcd ? anyLcd.lines : ['                ', '                '],
+      sevenSegDigit: anySeg ? anySeg.digit : -1,
+      ledBrightness: nextBrightness
+    };
+  }, [evaluation, simState]);
+
+  const getLedLevel = (comp: CircuitComponentDef): number => {
+    return evaluation.leds[comp.id]?.level ?? 0;
   };
 
   const getSvgCoords = (e: { clientX: number; clientY: number }) => {
@@ -512,7 +544,8 @@ export const ArduinoWorkspace: React.FC<ArduinoWorkspaceProps> = ({
     const imgSpec = IMG_SPECS[comp.type];
     if (imgSpec) {
       const ledLvl = comp.type === 'led-red' ? getLedLevel(comp) : 0;
-      const motorSpeed = comp.type === 'dc-motor' ? simState.dcMotorSpeed : 0;
+      const motorEval = comp.type === 'dc-motor' ? evaluation.motors[comp.id] : null;
+      const motorSpeed = motorEval?.speed ?? 0;
       const motorAngle = (simState.loopTick * (motorSpeed / 3.2)) % 360;
       const potAngle = -135 + (sensors.pot / 1023) * 270;
 
@@ -645,70 +678,88 @@ export const ArduinoWorkspace: React.FC<ArduinoWorkspaceProps> = ({
             <path d="M -9 -6 L 9 -6 L -9 0 L 9 0 L -9 6 L 9 6" fill="none" stroke="#fde68a" strokeWidth="2" />
           </g>
         );
-      case 'buzzer':
+      case 'buzzer': {
+        const buzEval = evaluation.buzzers[comp.id];
+        const isActive = Boolean(buzEval?.active);
         return (
           <g>
-            {simState.buzzerActive && (
+            {isActive && (
               <>
                 <circle cx="0" cy="0" r="25" fill="none" stroke="#d97706" strokeWidth="1.5" opacity="0.8" />
                 <circle cx="0" cy="0" r="32" fill="none" stroke="#d97706" strokeWidth="1" opacity="0.45" />
               </>
             )}
-            <circle cx="0" cy="0" r="19" fill="#1e293b" stroke={simState.buzzerActive ? '#f59e0b' : '#475569'} strokeWidth="2.5" />
+            <circle cx="0" cy="0" r="19" fill="#1e293b" stroke={isActive ? '#f59e0b' : '#475569'} strokeWidth="2.5" />
             <circle cx="0" cy="0" r="5" fill="#64748b" />
           </g>
         );
-      case 'servo':
+      }
+      case 'servo': {
+        const srvEval = evaluation.servos[comp.id];
+        const srvAngle = srvEval?.powered ? srvEval.angle : 90;
         return (
           <g>
-            <rect x="-26" y="-18" width="52" height="36" rx="5" fill="#1d4ed8" stroke="#1e3a8a" strokeWidth="1.5" />
-            <g transform={`rotate(${simState.servoAngle - 90})`}>
+            <rect x="-26" y="-18" width="52" height="36" rx="5" fill={srvEval?.powered ? '#1d4ed8' : '#334155'} stroke="#1e3a8a" strokeWidth="1.5" />
+            <g transform={`rotate(${srvAngle - 90})`}>
               <rect x="-5" y="-26" width="10" height="32" rx="4" fill="#f8fafc" stroke="#cbd5e1" strokeWidth="1" />
             </g>
             <circle cx="0" cy="0" r="5" fill="#0f172a" />
           </g>
         );
+      }
       case 'ultrasonic':
         return (
           <g>
-            <rect x="-38" y="-19" width="76" height="38" rx="4" fill="#0369a1" stroke="#0c4a6e" strokeWidth="1.5" />
+            <rect x="-38" y="-19" width="76" height="38" rx="4" fill={evaluation.sensors.ultrasonic.connected ? '#0369a1' : '#475569'} stroke="#0c4a6e" strokeWidth="1.5" />
             <circle cx="-17" cy="0" r="11" fill="#e2e8f0" stroke="#475569" strokeWidth="2" />
             <circle cx="17" cy="0" r="11" fill="#e2e8f0" stroke="#475569" strokeWidth="2" />
-            <text x="0" y="-24" textAnchor="middle" fill="#0c4a6e" fontSize="9.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-              {sensors.distanceCm} cm
+            <text x="0" y="-24" textAnchor="middle" fill={evaluation.sensors.ultrasonic.connected ? '#0c4a6e' : '#b91c1c'} fontSize="9.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+              {evaluation.sensors.ultrasonic.connected ? `${sensors.distanceCm} cm` : 'UNWIRED'}
             </text>
           </g>
         );
       case 'dht11':
         return (
           <g>
-            <rect x="-22" y="-22" width="44" height="44" rx="5" fill="#0284c7" stroke="#0369a1" strokeWidth="1.5" />
+            <rect x="-22" y="-22" width="44" height="44" rx="5" fill={evaluation.sensors.dht11.connected ? '#0284c7' : '#475569'} stroke="#0369a1" strokeWidth="1.5" />
             <text x="0" y="-3" textAnchor="middle" fill="#fff" fontSize="9.5" fontWeight="bold" fontFamily="IBM Plex Mono, monospace">
-              {sensors.temperature}°C
+              {evaluation.sensors.dht11.connected ? `${sensors.temperature}°C` : '--°C'}
             </text>
             <text x="0" y="10" textAnchor="middle" fill="#e0f2fe" fontSize="8.5" fontFamily="IBM Plex Mono, monospace">
-              {sensors.humidity}%
+              {evaluation.sensors.dht11.connected ? `${sensors.humidity}%` : '--%'}
             </text>
           </g>
         );
-      case 'lcd16x2':
+      case 'lcd16x2': {
+        const lcdEval = evaluation.lcds[comp.id];
+        const powered = Boolean(lcdEval?.powered);
         return (
           <g>
             <rect x="-86" y="-30" width="172" height="60" rx="6" fill="#1e293b" stroke="#0f172a" strokeWidth="2" />
-            <rect x="-77" y="-22" width="154" height="44" rx="3" fill="#84cc16" />
-            <text x="-71" y="-4" fill="#1a2e05" fontSize="10.5" fontFamily="IBM Plex Mono, monospace" fontWeight="bold">
-              {simState.lcdLines[0].slice(0, 16)}
-            </text>
-            <text x="-71" y="13" fill="#1a2e05" fontSize="10.5" fontFamily="IBM Plex Mono, monospace" fontWeight="bold">
-              {simState.lcdLines[1].slice(0, 16)}
-            </text>
+            <rect x="-77" y="-22" width="154" height="44" rx="3" fill={powered ? '#84cc16' : '#334155'} />
+            {powered ? (
+              <>
+                <text x="-71" y="-4" fill="#1a2e05" fontSize="10.5" fontFamily="IBM Plex Mono, monospace" fontWeight="bold">
+                  {lcdEval.lines[0].slice(0, 16)}
+                </text>
+                <text x="-71" y="13" fill="#1a2e05" fontSize="10.5" fontFamily="IBM Plex Mono, monospace" fontWeight="bold">
+                  {lcdEval.lines[1].slice(0, 16)}
+                </text>
+              </>
+            ) : (
+              <text x="0" y="4" textAnchor="middle" fill="#94a3b8" fontSize="9.5" fontFamily="IBM Plex Mono, monospace" fontWeight="bold">
+                NO POWER / UNWIRED
+              </text>
+            )}
           </g>
         );
+      }
       case 'seven-seg': {
-        const activeSegs = simState.sevenSegDigit >= 0 ? DIGIT_SEGMENTS[simState.sevenSegDigit] ?? [] : [];
+        const segEval = evaluation.sevenSegs[comp.id];
+        const activeSegs = segEval?.powered && segEval.digit >= 0 ? DIGIT_SEGMENTS[segEval.digit] ?? [] : [];
         return (
           <g transform="translate(-21, -26)">
-            <rect x="0" y="0" width="42" height="52" rx="4" fill="#0f172a" stroke="#334155" strokeWidth="1.5" />
+            <rect x="0" y="0" width="42" height="52" rx="4" fill="#0f172a" stroke={segEval?.powered ? '#334155' : '#b91c1c'} strokeWidth="1.5" />
             {Object.entries(SEG_PATHS).map(([seg, d]) => (
               <path
                 key={seg}
@@ -871,7 +922,7 @@ export const ArduinoWorkspace: React.FC<ArduinoWorkspaceProps> = ({
 
       {/* Interactive Tinkercad-Style Light Workbench OR 3D View */}
       {mode3D ? (
-        <Arduino3DView simState={simState} components={components} />
+        <Arduino3DView simState={effectiveSimState} components={components} />
       ) : (
         <div className="rounded-xl border border-slate-300/80 bg-[#f4f5f6] shadow-inner overflow-hidden">
           <svg
@@ -1075,20 +1126,24 @@ export const ArduinoWorkspace: React.FC<ArduinoWorkspaceProps> = ({
               })}
             </g>
 
-            {/* Jumper Wires (Click to Delete) */}
+            {/* Jumper Wires (Click to Delete; Energized Wires Highlight Live) */}
             {wires.map((w) => {
               const p1 = resolvePinPos(w.from, components);
               const p2 = resolvePinPos(w.to, components);
               if (!p1 || !p2) return null;
               const d = wirePath(p1, p2);
+              const isLive = evaluation.activeWireIds.has(w.id);
               return (
                 <g key={w.id} className="cursor-pointer group" onClick={(e) => {
                   e.stopPropagation();
                   onChangeWires(wires.filter((item) => item.id !== w.id));
                 }}>
+                  {isLive && (
+                    <path d={d} fill="none" stroke="#22c55e" strokeWidth="7.5" strokeLinecap="round" opacity="0.28" />
+                  )}
                   <path d={d} fill="none" stroke="rgba(15,23,42,0.16)" strokeWidth="5.5" strokeLinecap="round" transform="translate(0,2)" />
                   <path d={d} fill="none" stroke={w.color} strokeWidth="3.6" strokeLinecap="round" className="group-hover:stroke-red-500 transition-colors">
-                    <title>Click to delete wire ({w.from} ↔ {w.to})</title>
+                    <title>Click to disconnect wire ({w.from} ↔ {w.to}){isLive ? ' · LIVE' : ''}</title>
                   </path>
                   <circle cx={p1.x} cy={p1.y} r="3.2" fill={w.color} stroke="#fff" strokeWidth="1" />
                   <circle cx={p2.x} cy={p2.y} r="3.2" fill={w.color} stroke="#fff" strokeWidth="1" />
@@ -1146,21 +1201,37 @@ export const ArduinoWorkspace: React.FC<ArduinoWorkspaceProps> = ({
                       />
                     )}
                     {renderComponentVisual(comp)}
-                    <text
-                      x="0"
-                      y={labelY}
-                      textAnchor="middle"
-                      fill="#0f172a"
-                      stroke="#f4f5f6"
-                      strokeWidth="4"
-                      fontSize="10.5"
-                      fontWeight="700"
-                      fontFamily="DM Sans, sans-serif"
-                      style={{ paintOrder: 'stroke' }}
-                      pointerEvents="none"
-                    >
-                      {comp.label}
-                    </text>
+                    {(() => {
+                      const diag = evaluation.diagnostics.find((d) => d.compId === comp.id);
+                      const hasIssue = diag && diag.severity !== 'ok';
+                      return (
+                        <>
+                          <text
+                            x="0"
+                            y={labelY}
+                            textAnchor="middle"
+                            fill={diag?.severity === 'error' ? '#b91c1c' : diag?.severity === 'warn' ? '#b45309' : '#0f172a'}
+                            stroke="#f4f5f6"
+                            strokeWidth="4"
+                            fontSize="10.5"
+                            fontWeight="700"
+                            fontFamily="DM Sans, sans-serif"
+                            style={{ paintOrder: 'stroke' }}
+                            pointerEvents="none"
+                          >
+                            {comp.label}
+                          </text>
+                          {hasIssue && (
+                            <g transform={`translate(${boxW / 2 - 4}, ${-boxH / 2 + 4})`} pointerEvents="none">
+                              <circle r="8" fill={diag.severity === 'error' ? '#dc2626' : '#f59e0b'} stroke="#fff" strokeWidth="1.4" />
+                              <text y="3.5" textAnchor="middle" fill="#fff" fontSize="10" fontWeight="800" fontFamily="DM Sans, sans-serif">
+                                !
+                              </text>
+                            </g>
+                          )}
+                        </>
+                      );
+                    })()}
                   </g>
 
                   {/* Clickable Component Pin Hotspots */}
@@ -1229,6 +1300,64 @@ export const ArduinoWorkspace: React.FC<ArduinoWorkspaceProps> = ({
           </svg>
         </div>
       )}
+
+      {/* Live Circuit Check & Wiring Diagnostics Panel */}
+      <div
+        className="rounded-xl border border-[#1e2d4a] bg-[#0f172a] p-3.5 space-y-2.5"
+        data-testid="arduino-circuit-diagnostics"
+      >
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="inline-flex items-center gap-2 text-xs font-semibold text-white">
+            {evaluation.errorCount > 0 ? (
+              <XCircle className="w-4 h-4 text-rose-500" />
+            ) : evaluation.warnCount > 0 ? (
+              <AlertTriangle className="w-4 h-4 text-amber-500" />
+            ) : (
+              <CheckCircle2 className="w-4 h-4 text-emerald-500" />
+            )}
+            <span>Circuit &amp; Code Connectivity Check</span>
+          </div>
+          <div className="flex items-center gap-1.5 text-[11px] font-mono tabular-nums">
+            <span className="px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-400 border border-emerald-500/30">
+              {evaluation.okCount}/{evaluation.totalChecks} OK
+            </span>
+            {evaluation.warnCount > 0 && (
+              <span className="px-2 py-0.5 rounded bg-amber-500/10 text-amber-400 border border-amber-500/30">
+                {evaluation.warnCount} Warn
+              </span>
+            )}
+            {evaluation.errorCount > 0 && (
+              <span className="px-2 py-0.5 rounded bg-rose-500/10 text-rose-400 border border-rose-500/30">
+                {evaluation.errorCount} Open
+              </span>
+            )}
+          </div>
+        </div>
+        {evaluation.diagnostics.length === 0 ? (
+          <p className="text-[11px] text-slate-400">Add components and wire them to the Arduino Uno to see live circuit checks.</p>
+        ) : (
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5 text-[11px]">
+            {evaluation.diagnostics.map((d) => (
+              <div
+                key={d.compId}
+                className={`flex items-start gap-1.5 rounded-lg border px-2.5 py-1.5 ${
+                  d.severity === 'error'
+                    ? 'border-rose-500/35 bg-rose-500/10 text-rose-300'
+                    : d.severity === 'warn'
+                    ? 'border-amber-500/35 bg-amber-500/10 text-amber-300'
+                    : 'border-emerald-500/30 bg-emerald-500/10 text-emerald-300'
+                }`}
+              >
+                <span className="font-mono font-bold shrink-0">{d.label}:</span>
+                <span className="text-slate-200 leading-snug">{d.message}</span>
+              </div>
+            ))}
+          </div>
+        )}
+        <p className="text-[10.5px] text-slate-500">
+          Tip: Click any wire on the workbench to disconnect it — actuators and sensors immediately respond to real electrical continuity.
+        </p>
+      </div>
 
       {/* Visual Hardware Component Library (Uses All 8 Attached Images) */}
       <div className="rounded-xl border border-[#1e2d4a] bg-[#0f172a] p-3.5 space-y-2.5">
@@ -1308,8 +1437,13 @@ export const ArduinoWorkspace: React.FC<ArduinoWorkspaceProps> = ({
         <div className="grid grid-cols-2 sm:grid-cols-3 gap-x-4 gap-y-2 text-[11px]">
           <label className="space-y-1">
             <div className="flex justify-between text-slate-300 font-mono tabular-nums">
-              <span>Pot (A0)</span>
-              <span>{sensors.pot}</span>
+              <span>
+                Pot (A0){' '}
+                <span className={evaluation.sensors.pot.connected ? 'text-emerald-400' : 'text-rose-400'}>
+                  {evaluation.sensors.pot.connected ? '●' : '○'}
+                </span>
+              </span>
+              <span>{evaluation.sensors.pot.connected ? sensors.pot : '0 (off)'}</span>
             </div>
             <input
               type="range"
@@ -1322,8 +1456,13 @@ export const ArduinoWorkspace: React.FC<ArduinoWorkspaceProps> = ({
           </label>
           <label className="space-y-1">
             <div className="flex justify-between text-slate-300 font-mono tabular-nums">
-              <span>LDR (A1)</span>
-              <span>{sensors.ldr}</span>
+              <span>
+                LDR (A1){' '}
+                <span className={evaluation.sensors.ldr.connected ? 'text-emerald-400' : 'text-rose-400'}>
+                  {evaluation.sensors.ldr.connected ? '●' : '○'}
+                </span>
+              </span>
+              <span>{evaluation.sensors.ldr.connected ? sensors.ldr : '0 (off)'}</span>
             </div>
             <input
               type="range"
@@ -1336,8 +1475,13 @@ export const ArduinoWorkspace: React.FC<ArduinoWorkspaceProps> = ({
           </label>
           <label className="space-y-1">
             <div className="flex justify-between text-slate-300 font-mono tabular-nums">
-              <span>Dist (cm)</span>
-              <span>{sensors.distanceCm}</span>
+              <span>
+                Dist (cm){' '}
+                <span className={evaluation.sensors.ultrasonic.connected ? 'text-emerald-400' : 'text-rose-400'}>
+                  {evaluation.sensors.ultrasonic.connected ? '●' : '○'}
+                </span>
+              </span>
+              <span>{evaluation.sensors.ultrasonic.connected ? sensors.distanceCm : '—'}</span>
             </div>
             <input
               type="range"
@@ -1350,8 +1494,13 @@ export const ArduinoWorkspace: React.FC<ArduinoWorkspaceProps> = ({
           </label>
           <label className="space-y-1">
             <div className="flex justify-between text-slate-300 font-mono tabular-nums">
-              <span>Temp (°C)</span>
-              <span>{sensors.temperature}</span>
+              <span>
+                Temp (°C){' '}
+                <span className={evaluation.sensors.dht11.connected ? 'text-emerald-400' : 'text-rose-400'}>
+                  {evaluation.sensors.dht11.connected ? '●' : '○'}
+                </span>
+              </span>
+              <span>{evaluation.sensors.dht11.connected ? sensors.temperature : '—'}</span>
             </div>
             <input
               type="range"
@@ -1364,8 +1513,13 @@ export const ArduinoWorkspace: React.FC<ArduinoWorkspaceProps> = ({
           </label>
           <label className="space-y-1">
             <div className="flex justify-between text-slate-300 font-mono tabular-nums">
-              <span>Hum (%)</span>
-              <span>{sensors.humidity}</span>
+              <span>
+                Hum (%){' '}
+                <span className={evaluation.sensors.dht11.connected ? 'text-emerald-400' : 'text-rose-400'}>
+                  {evaluation.sensors.dht11.connected ? '●' : '○'}
+                </span>
+              </span>
+              <span>{evaluation.sensors.dht11.connected ? sensors.humidity : '—'}</span>
             </div>
             <input
               type="range"
@@ -1380,12 +1534,20 @@ export const ArduinoWorkspace: React.FC<ArduinoWorkspaceProps> = ({
             <button
               onClick={() => onChangeSensors({ ...sensors, buttonPressed: !sensors.buttonPressed })}
               className={`w-full py-1.5 rounded text-xs font-medium border inline-flex items-center justify-center gap-1.5 cursor-pointer ${
-                sensors.buttonPressed
+                !evaluation.sensors.button.connected
+                  ? 'bg-[#0b1220] border-[#1e2d4a] text-slate-500 hover:border-rose-400/50'
+                  : sensors.buttonPressed
                   ? 'bg-cyan-500/25 border-cyan-400 text-cyan-200'
                   : 'bg-[#0b1220] border-[#1e2d4a] text-slate-300 hover:border-cyan-500/40'
               }`}
+              title={evaluation.sensors.button.connected ? 'Toggle physical push button' : 'Push button not wired to Arduino'}
             >
-              <Hand className="w-3.5 h-3.5" /> {sensors.buttonPressed ? 'Button HIGH' : 'Press Button'}
+              <Hand className="w-3.5 h-3.5" />{' '}
+              {!evaluation.sensors.button.connected
+                ? 'Btn (Unwired)'
+                : sensors.buttonPressed
+                ? 'Button HIGH'
+                : 'Press Button'}
             </button>
           </div>
         </div>

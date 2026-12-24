@@ -176,8 +176,13 @@ export function App() {
           onClick={() => goView('dashboard')}
           className="flex items-center gap-2.5 text-left cursor-pointer"
         >
-          <div className="w-8 h-8 rounded-lg bg-sky-500/15 border border-sky-500/40 flex items-center justify-center shrink-0">
-            <Cpu className="w-4 h-4 text-sky-400" />
+          <div className="w-10 h-10 rounded-lg bg-white border border-slate-200 flex items-center justify-center shrink-0 overflow-hidden shadow-xs">
+            <img
+              src="/assets/aistudio/image_fd69eac1.png"
+              alt="MPMC Laboratory Logo"
+              className="w-9 h-9 object-contain"
+              style={{ mixBlendMode: 'multiply' }}
+            />
           </div>
           <div className="leading-tight">
             <div className="text-sm font-bold tracking-tight text-white">VIRTUAL MPMC LAB</div>
@@ -334,19 +339,27 @@ export function App() {
       <div className="flex-1 min-w-0 flex flex-col">
         {/* Top Bar */}
         <header className="sticky top-0 z-30 h-14 px-4 sm:px-6 border-b border-[#1e2d4a] bg-[#0b1220]/95 backdrop-blur-md flex items-center justify-between gap-3">
-          <div className="flex items-center gap-3 min-w-0">
+          <div className="flex items-center gap-2 sm:gap-3 min-w-0">
             <button
               onClick={() => setMobileNavOpen(true)}
-              className="lg:hidden p-1.5 rounded-lg border border-[#1e2d4a] text-slate-300 hover:text-white cursor-pointer"
+              className="lg:hidden p-1.5 rounded-lg border border-[#1e2d4a] text-slate-300 hover:text-white cursor-pointer shrink-0"
               aria-label="Open navigation menu"
             >
               <Menu className="w-4 h-4" />
             </button>
             <div className="min-w-0">
-              <div className="text-sm font-semibold text-white truncate">
+              <div className="text-xs sm:text-sm font-semibold text-white truncate">
                 {view === 'dashboard' && (
                   <>
-                    <span className="sm:hidden">VIRTUAL MPMC LAB</span>
+                    <span className="sm:hidden inline-flex items-center gap-1.5">
+                      <img
+                        src="/assets/aistudio/image_fd69eac1.png"
+                        alt="MPMC Laboratory"
+                        className="w-5 h-5 object-contain shrink-0"
+                        style={{ mixBlendMode: 'multiply' }}
+                      />
+                      <span className="truncate">MPMC LAB</span>
+                    </span>
                     <span className="hidden sm:inline">Virtual Microprocessor and Microcontroller Laboratory</span>
                   </>
                 )}
@@ -361,7 +374,7 @@ export function App() {
             </div>
           </div>
 
-          <div className="flex items-center gap-2.5 shrink-0">
+          <div className="flex items-center gap-2 shrink-0">
             <button
               onClick={() => goView('records')}
               className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[#1e2d4a] bg-[#131d33] text-xs font-medium text-slate-200 hover:border-sky-500/40 cursor-pointer whitespace-nowrap"
@@ -371,10 +384,10 @@ export function App() {
             </button>
             <button
               onClick={() => goView('profile')}
-              className="inline-flex items-center gap-2 px-2.5 py-1.5 rounded-lg border border-[#1e2d4a] bg-[#0f172a] hover:border-sky-500/40 text-xs text-slate-200 cursor-pointer whitespace-nowrap"
+              className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-[#1e2d4a] bg-[#0f172a] hover:border-sky-500/40 text-xs text-slate-200 cursor-pointer whitespace-nowrap"
             >
-              <User className="w-3.5 h-3.5 text-sky-400" />
-              <span className="max-w-[120px] truncate">
+              <User className="w-3.5 h-3.5 text-sky-400 shrink-0" />
+              <span className="max-w-[96px] sm:max-w-[120px] truncate">
                 {lab.state.profile.studentName || 'Student Profile'}
               </span>
             </button>
@@ -387,62 +400,76 @@ export function App() {
           {view === 'dashboard' && (
             <div className="space-y-6">
               {/* Hero Banner */}
-              <section className="relative rounded-2xl overflow-hidden border border-[#1e2d4a] bg-[#0f172a]">
+              <section className="relative rounded-2xl overflow-hidden border border-slate-200 bg-white shadow-sm">
                 {!brokenImages.hero && (
                   <img
                     src={HERO_LAB_IMAGE}
                     alt="Microprocessor and microcontroller virtual engineering workbench"
                     referrerPolicy="no-referrer"
                     onError={() => setBrokenImages((p) => ({ ...p, hero: true }))}
-                    className="absolute inset-0 w-full h-full object-cover object-center opacity-35"
+                    className="absolute inset-0 w-full h-full object-cover object-center opacity-18"
                   />
                 )}
-                <div className="absolute inset-0 bg-gradient-to-r from-[#090e1a] via-[#090e1a]/90 to-[#090e1a]/55" />
-                <div className="relative z-10 px-6 py-8 sm:px-9 sm:py-11 max-w-2xl space-y-4">
-                  <div className="text-xs font-mono font-semibold tracking-wider text-sky-400 uppercase">
-                    VIRTUAL MPMC LAB · MECHATRONICS ENGINEERING · II / IV SEM
+                <div className="hero-light-overlay absolute inset-0 bg-gradient-to-r from-white via-white/95 to-[#eff6ff]/80" />
+                <div className="relative z-10 px-6 py-8 sm:px-9 sm:py-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
+                  <div className="max-w-2xl space-y-4">
+                    <div className="text-xs font-mono font-semibold tracking-wider text-sky-700 uppercase">
+                      VIRTUAL MPMC LAB · MECHATRONICS ENGINEERING · II / IV SEM
+                    </div>
+                    <h1 className="text-2xl sm:text-4xl font-bold tracking-tight text-slate-900 leading-tight">
+                      Virtual Microprocessor and Microcontroller Laboratory
+                    </h1>
+                    <p className="text-sm sm:text-base text-slate-600 leading-relaxed">
+                      Interactive Learning, Simulation and Practical Experimentation Platform for 8051 Microcontroller, Intel 8086 Microprocessor, and Arduino Uno R3 Interfacing.
+                    </p>
+                    <div className="flex flex-wrap items-center gap-2.5 pt-1">
+                      <button
+                        onClick={() => openExperiment('8051-01', 'simulator')}
+                        className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-sky-600 text-white text-xs sm:text-sm font-semibold hover:bg-sky-700 transition-colors cursor-pointer whitespace-nowrap"
+                      >
+                        Launch 8051 Trainer <ArrowRight className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
+                      </button>
+                      <button
+                        onClick={() => openExperiment('8086-01', 'simulator')}
+                        className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border border-slate-300 bg-white text-slate-800 text-xs sm:text-sm font-medium hover:bg-slate-50 transition-colors cursor-pointer whitespace-nowrap"
+                      >
+                        Open 8086 Kit
+                      </button>
+                      <button
+                        onClick={() => openExperiment('ard-01', 'simulator')}
+                        className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border border-cyan-600/40 bg-cyan-50 text-cyan-800 text-xs sm:text-sm font-medium hover:bg-cyan-100 transition-colors cursor-pointer whitespace-nowrap"
+                      >
+                        Arduino Circuits
+                      </button>
+                      <button
+                        onClick={() => goView('projects')}
+                        className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border border-sky-600/40 bg-sky-50 text-sky-800 text-xs sm:text-sm font-medium hover:bg-sky-100 transition-colors cursor-pointer whitespace-nowrap"
+                      >
+                        <Terminal className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-sky-600" /> Own Projects
+                      </button>
+                    </div>
                   </div>
-                  <h1 className="text-2xl sm:text-4xl font-bold tracking-tight text-white leading-tight">
-                    Virtual Microprocessor and Microcontroller Laboratory
-                  </h1>
-                  <p className="text-sm sm:text-base text-slate-300 leading-relaxed">
-                    Interactive Learning, Simulation and Practical Experimentation Platform for 8051 Microcontroller, Intel 8086 Microprocessor, and Arduino Uno R3 Interfacing.
-                  </p>
-                  <div className="flex flex-wrap items-center gap-3 pt-1">
-                    <button
-                      onClick={() => openExperiment('8051-01', 'simulator')}
-                      className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-sky-500 text-slate-950 text-sm font-semibold hover:bg-sky-400 transition-colors cursor-pointer"
-                    >
-                      Launch 8051 Trainer <ArrowRight className="w-4 h-4" />
-                    </button>
-                    <button
-                      onClick={() => openExperiment('8086-01', 'simulator')}
-                      className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg border border-[#2d426c] bg-[#0f172a]/80 text-slate-100 text-sm font-medium hover:bg-[#131d33] transition-colors cursor-pointer"
-                    >
-                      Open 8086 Kit
-                    </button>
-                    <button
-                      onClick={() => openExperiment('ard-01', 'simulator')}
-                      className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg border border-cyan-500/40 bg-cyan-500/10 text-cyan-200 text-sm font-medium hover:bg-cyan-500/20 transition-colors cursor-pointer"
-                    >
-                      Arduino Circuits
-                    </button>
-                    <button
-                      onClick={() => goView('projects')}
-                      className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg border border-sky-400/50 bg-[#0f172a]/90 text-sky-200 text-sm font-medium hover:bg-sky-500/15 transition-colors cursor-pointer"
-                    >
-                      <Terminal className="w-4 h-4 text-sky-400" /> Own Projects Studio
-                    </button>
+
+                  {/* Official MPMC Lab Emblem */}
+                  <div className="hidden md:flex shrink-0 items-center justify-center pr-2">
+                    <div className="w-40 h-40 rounded-2xl bg-white/95 border border-slate-200 shadow-md p-2 flex items-center justify-center">
+                      <img
+                        src="/assets/aistudio/image_fd69eac1.png"
+                        alt="MPMC Laboratory Emblem"
+                        className="w-full h-full object-contain"
+                        style={{ mixBlendMode: 'multiply' }}
+                      />
+                    </div>
                   </div>
                 </div>
               </section>
 
               {/* KPI Strip */}
               <section className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-                <div className="rounded-xl border border-[#1e2d4a] bg-[#0f172a] p-4 space-y-1">
-                  <div className="text-xs text-slate-400 flex items-center justify-between">
-                    <span>Task Coverage</span>
-                    <BookOpen className="w-4 h-4 text-sky-400" />
+                <div className="rounded-xl border border-[#1e2d4a] bg-[#0f172a] p-3.5 sm:p-4 space-y-1">
+                  <div className="text-xs text-slate-400 flex items-center justify-between gap-2">
+                    <span className="truncate">Task Coverage</span>
+                    <BookOpen className="w-4 h-4 text-sky-400 shrink-0" />
                   </div>
                   <div className="text-2xl font-mono font-bold tabular-nums text-sky-300">
                     {lab.overallCoverage.percent}%
@@ -451,10 +478,10 @@ export function App() {
                     {lab.overallCoverage.completedTasks}/{lab.overallCoverage.totalTasks} tasks done
                   </div>
                 </div>
-                <div className="rounded-xl border border-[#1e2d4a] bg-[#0f172a] p-4 space-y-1">
-                  <div className="text-xs text-slate-400 flex items-center justify-between">
-                    <span>Guides Learned</span>
-                    <CheckCircle2 className="w-4 h-4 text-emerald-400" />
+                <div className="rounded-xl border border-[#1e2d4a] bg-[#0f172a] p-3.5 sm:p-4 space-y-1">
+                  <div className="text-xs text-slate-400 flex items-center justify-between gap-2">
+                    <span className="truncate">Guides Learned</span>
+                    <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
                   </div>
                   <div className="text-2xl font-mono font-bold tabular-nums text-emerald-300">
                     {lab.overallCoverage.learnedCount}/{lab.totalExperiments}
@@ -463,20 +490,20 @@ export function App() {
                     {lab.overallCoverage.executedCount} trainers executed
                   </div>
                 </div>
-                <div className="rounded-xl border border-[#1e2d4a] bg-[#0f172a] p-4 space-y-1">
-                  <div className="text-xs text-slate-400 flex items-center justify-between">
-                    <span>Pending Experiments</span>
-                    <Clock className="w-4 h-4 text-amber-400" />
+                <div className="rounded-xl border border-[#1e2d4a] bg-[#0f172a] p-3.5 sm:p-4 space-y-1">
+                  <div className="text-xs text-slate-400 flex items-center justify-between gap-2">
+                    <span className="truncate">Pending Exps</span>
+                    <Clock className="w-4 h-4 text-amber-400 shrink-0" />
                   </div>
                   <div className="text-2xl font-mono font-bold tabular-nums text-amber-300">
                     {lab.pendingCount}
                   </div>
                   <div className="text-xs text-slate-500">Ready for simulation</div>
                 </div>
-                <div className="rounded-xl border border-[#1e2d4a] bg-[#0f172a] p-4 space-y-1">
-                  <div className="text-xs text-slate-400 flex items-center justify-between">
-                    <span>Assessment Score</span>
-                    <ClipboardCheck className="w-4 h-4 text-cyan-400" />
+                <div className="rounded-xl border border-[#1e2d4a] bg-[#0f172a] p-3.5 sm:p-4 space-y-1">
+                  <div className="text-xs text-slate-400 flex items-center justify-between gap-2">
+                    <span className="truncate">Assessment</span>
+                    <ClipboardCheck className="w-4 h-4 text-cyan-400 shrink-0" />
                   </div>
                   <div className="text-2xl font-mono font-bold tabular-nums text-cyan-300">
                     {Object.keys(lab.state.assessmentScores).length > 0 ? `${lab.avgAssessmentPct}%` : '—'}

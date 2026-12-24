@@ -8,19 +8,19 @@
 }
 
 :root {
-  --mpmc-bg: #090e1a;
-  --mpmc-surface: #0f172a;
-  --mpmc-panel: #131d33;
-  --mpmc-panel-hover: #182540;
-  --mpmc-border: #1e2d4a;
-  --mpmc-border-strong: #2b4069;
-  --mpmc-ink: #e6edf7;
-  --mpmc-ink-muted: #93a4be;
-  --mpmc-ink-subtle: #647899;
-  --mpmc-accent: #38bdf8;
-  --mpmc-8051: #10b981;
-  --mpmc-8086: #f59e0b;
-  --mpmc-arduino: #06b6d4;
+  --mpmc-bg: #f4f7fb;
+  --mpmc-surface: #ffffff;
+  --mpmc-panel: #f1f5f9;
+  --mpmc-panel-hover: #e2e8f0;
+  --mpmc-border: #d8e1ee;
+  --mpmc-border-strong: #cbd5e1;
+  --mpmc-ink: #0f172a;
+  --mpmc-ink-muted: #475569;
+  --mpmc-ink-subtle: #64748b;
+  --mpmc-accent: #0284c7;
+  --mpmc-8051: #059669;
+  --mpmc-8086: #d97706;
+  --mpmc-arduino: #0891b2;
 }
 
 @layer base {
@@ -29,7 +29,7 @@
     font-family: var(--font-sans);
     background-color: var(--mpmc-bg);
     color: var(--mpmc-ink);
-    color-scheme: dark;
+    color-scheme: light;
   }
 
   h1, h2, h3, h4 {
@@ -42,33 +42,191 @@
   }
 }
 
+/* =====================================================================
+   Crisp Pale / White Academic Light Theme Mapping
+   Preserves intentionally dark surfaces (.theme-dark-surface) such as
+   CodeEditor, Command Console logs, Serial/UART monitors, and 16x2 LCD.
+   ===================================================================== */
+html.light [class*="bg-[#090e1a]"]:not(.theme-dark-surface):not(.theme-dark-surface *) {
+  background-color: #f4f7fb !important;
+}
+html.light [class*="bg-[#0b1220]"]:not(.theme-dark-surface):not(.theme-dark-surface *) {
+  background-color: #f8fafc !important;
+}
+html.light [class*="bg-[#0f172a]"]:not(.theme-dark-surface):not(.theme-dark-surface *) {
+  background-color: #ffffff !important;
+}
+html.light [class*="bg-[#131d33]"]:not(.theme-dark-surface):not(.theme-dark-surface *) {
+  background-color: #f1f5f9 !important;
+}
+html.light [class*="bg-[#111d36]"]:not(.theme-dark-surface):not(.theme-dark-surface *) {
+  background-color: #f0f9ff !important;
+}
+html.light [class*="bg-[#1e2d4a]"]:not(.theme-dark-surface):not(.theme-dark-surface *) {
+  background-color: #e2e8f0 !important;
+}
+html.light [class*="hover:bg-[#131d33]"]:hover:not(.theme-dark-surface):not(.theme-dark-surface *) {
+  background-color: #e8eef6 !important;
+}
+
+/* Neutralize dark gradients on non-photo UI cards while keeping hero frosted */
+html.light [class*="from-[#0f172a]"]:not(.relative.h-40 *):not(.theme-dark-surface) {
+  background-image: linear-gradient(135deg, #ffffff 0%, #f0f9ff 60%, #f8fafc 100%) !important;
+}
+html.light [class*="from-sky-500/15"]:not(.theme-dark-surface) {
+  background-image: linear-gradient(135deg, #e0f2fe 0%, #f8fafc 60%, #ffffff 100%) !important;
+}
+
+/* Crisp light borders */
+html.light [class*="border-[#1e2d4a]"]:not(.theme-dark-surface):not(.theme-dark-surface *) {
+  border-color: #d8e1ee !important;
+}
+html.light [class*="border-[#2d426c]"]:not(.theme-dark-surface):not(.theme-dark-surface *) {
+  border-color: #cbd5e1 !important;
+}
+html.light [class*="divide-[#1e2d4a]"]:not(.theme-dark-surface) > * {
+  border-color: #e2e8f0 !important;
+}
+
+/* Crisp high-contrast ink hierarchy outside dark surfaces & solid colored buttons */
+html.light .text-white:not(.theme-dark-surface *):not(button.bg-sky-600):not(button.bg-sky-600 *):not(button.bg-rose-500):not(button.bg-rose-500 *):not(.keep-white):not(.keep-white *) {
+  color: #0f172a !important;
+}
+html.light .text-slate-100:not(.theme-dark-surface *):not(.theme-dark-surface) {
+  color: #0f172a !important;
+}
+html.light .text-slate-200:not(.theme-dark-surface *):not(.theme-dark-surface):not(.relative.h-40 *) {
+  color: #1e293b !important;
+}
+html.light .text-slate-300:not(.theme-dark-surface *):not(.theme-dark-surface) {
+  color: #334155 !important;
+}
+html.light .text-slate-400:not(.theme-dark-surface *):not(.theme-dark-surface) {
+  color: #475569 !important;
+}
+html.light .text-slate-500:not(.theme-dark-surface *):not(.theme-dark-surface) {
+  color: #64748b !important;
+}
+
+/* Keep dark code editor comments and subtle labels crisp */
+.theme-dark-surface .text-slate-500 {
+  color: #94a3b8 !important;
+}
+.theme-dark-surface .text-slate-400 {
+  color: #cbd5e1 !important;
+}
+
+/* Deepen accent text tones for crisp WCAG AA+ contrast on white/pale backgrounds */
+html.light .text-sky-200:not(.theme-dark-surface *):not(.relative.h-40 *),
+html.light .text-sky-300:not(.theme-dark-surface *):not(.relative.h-40 *),
+html.light .text-sky-400:not(.theme-dark-surface *):not(.relative.h-40 *) {
+  color: #0369a1 !important;
+}
+html.light .text-emerald-200:not(.theme-dark-surface *):not(.relative.h-40 *),
+html.light .text-emerald-300:not(.theme-dark-surface *):not(.relative.h-40 *),
+html.light .text-emerald-400:not(.theme-dark-surface *):not(.relative.h-40 *) {
+  color: #047857 !important;
+}
+html.light .text-amber-200:not(.theme-dark-surface *):not(.relative.h-40 *),
+html.light .text-amber-300:not(.theme-dark-surface *):not(.relative.h-40 *),
+html.light .text-amber-400:not(.theme-dark-surface *):not(.relative.h-40 *) {
+  color: #b45309 !important;
+}
+html.light .text-cyan-200:not(.theme-dark-surface *):not(.relative.h-40 *),
+html.light .text-cyan-300:not(.theme-dark-surface *):not(.relative.h-40 *),
+html.light .text-cyan-400:not(.theme-dark-surface *):not(.relative.h-40 *) {
+  color: #0e7490 !important;
+}
+html.light .text-rose-300:not(.theme-dark-surface *),
+html.light .text-rose-400:not(.theme-dark-surface *) {
+  color: #be123c !important;
+}
+
+/* Hover state clarity */
+html.light [class*="hover:text-white"]:hover:not(.theme-dark-surface *):not(button.bg-sky-600):not(button.bg-rose-500) {
+  color: #0f172a !important;
+}
+
+/* Primary action buttons stay crisp */
+html.light .bg-sky-500:not(.theme-dark-surface *) {
+  background-color: #0284c7 !important;
+  color: #ffffff !important;
+}
+html.light .bg-sky-500:hover:not(.theme-dark-surface *) {
+  background-color: #0369a1 !important;
+}
+html.light .bg-emerald-500:not(.theme-dark-surface *) {
+  background-color: #059669 !important;
+  color: #ffffff !important;
+}
+html.light .bg-emerald-500:hover:not(.theme-dark-surface *) {
+  background-color: #047857 !important;
+}
+html.light .bg-sky-500\/15:not(.theme-dark-surface *) {
+  background-color: #e0f2fe !important;
+}
+html.light .bg-emerald-500\/10:not(.theme-dark-surface *) {
+  background-color: #ecfdf5 !important;
+}
+html.light .bg-amber-500\/10:not(.theme-dark-surface *),
+html.light .bg-amber-500\/15:not(.theme-dark-surface *) {
+  background-color: #fffbeb !important;
+}
+html.light .bg-cyan-500\/10:not(.theme-dark-surface *) {
+  background-color: #ecfeff !important;
+}
+
+/* Form controls */
+html.light input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not(.theme-dark-surface *),
+html.light select:not(.theme-dark-surface *),
+html.light textarea:not(.theme-dark-surface *) {
+  background-color: #ffffff;
+  color: #0f172a;
+}
+
+/* Module photo card caption stays readable over dark image vignette */
+html.light .relative.h-40 .from-\[\#0f172a\] {
+  background-image: linear-gradient(to top, rgba(15, 23, 42, 0.85), rgba(15, 23, 42, 0.2), transparent) !important;
+}
+html.light .relative.h-40 span.text-emerald-400 { color: #6ee7b7 !important; }
+html.light .relative.h-40 span.text-amber-400 { color: #fcd34d !important; }
+html.light .relative.h-40 span.text-cyan-400 { color: #67e8f9 !important; }
+html.light .relative.h-40 span.text-slate-200 { color: #f8fafc !important; }
+
 .lab-grid-surface {
   background-image:
-    linear-gradient(to right, rgba(56, 189, 248, 0.045) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(56, 189, 248, 0.045) 1px, transparent 1px);
+    linear-gradient(to right, rgba(2, 132, 199, 0.06) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(2, 132, 199, 0.06) 1px, transparent 1px);
   background-size: 28px 28px;
 }
 
 .circuit-dot-grid {
-  background-color: #0b1322;
-  background-image: radial-gradient(rgba(148, 163, 184, 0.2) 1px, transparent 1px);
+  background-color: #f4f5f6;
+  background-image: radial-gradient(rgba(100, 116, 139, 0.25) 1px, transparent 1px);
   background-size: 16px 16px;
 }
 
-/* Custom slim scrollbars for code editors & viewers */
+/* Custom slim scrollbars */
 ::-webkit-scrollbar {
   width: 8px;
   height: 8px;
 }
 ::-webkit-scrollbar-track {
-  background: #0b1220;
+  background: #f1f5f9;
 }
 ::-webkit-scrollbar-thumb {
-  background: #243554;
+  background: #cbd5e1;
   border-radius: 4px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #334a73;
+  background: #94a3b8;
+}
+
+.theme-dark-surface::-webkit-scrollbar-track {
+  background: #0b1220;
+}
+.theme-dark-surface::-webkit-scrollbar-thumb {
+  background: #334155;
 }
 
 /* Clean custom range sliders */
@@ -77,7 +235,7 @@ input[type="range"].lab-slider {
   appearance: none;
   height: 6px;
   border-radius: 9999px;
-  background: #1e2d4a;
+  background: #cbd5e1;
   outline: none;
 }
 
@@ -87,8 +245,9 @@ input[type="range"].lab-slider::-webkit-slider-thumb {
   width: 16px;
   height: 16px;
   border-radius: 9999px;
-  background: #38bdf8;
-  border: 2px solid #090e1a;
+  background: #0284c7;
+  border: 2px solid #ffffff;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.25);
   cursor: pointer;
   transition: transform 0.15s cubic-bezier(0.16, 1, 0.3, 1);
 }
@@ -101,8 +260,8 @@ input[type="range"].lab-slider::-moz-range-thumb {
   width: 16px;
   height: 16px;
   border-radius: 9999px;
-  background: #38bdf8;
-  border: 2px solid #090e1a;
+  background: #0284c7;
+  border: 2px solid #ffffff;
   cursor: pointer;
 }
 

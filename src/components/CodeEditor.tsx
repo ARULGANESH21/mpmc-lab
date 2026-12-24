@@ -148,7 +148,7 @@ export const CodeEditor: React.FC<CodeEditorProps> = ({
   );
 
   return (
-    <div className={`relative flex rounded-lg border border-[#1e2d4a] bg-[#0a101d] overflow-hidden font-mono text-[13px] ${heightClass}`}>
+    <div className={`theme-dark-surface relative flex rounded-lg border border-slate-300 bg-[#0a101d] overflow-hidden font-mono text-[13px] ${heightClass}`}>
       {/* Line Number Gutter */}
       <div
         ref={gutterRef}

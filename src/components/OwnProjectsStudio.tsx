@@ -689,7 +689,7 @@ export const OwnProjectsStudio: React.FC = () => {
             </div>
 
             {/* Scrollable output log */}
-            <div className="h-[175px] overflow-y-auto px-3.5 py-2.5 bg-[#090e1a] font-mono text-[11px] space-y-1.5">
+            <div className="theme-dark-surface h-[175px] overflow-y-auto px-3.5 py-2.5 bg-[#090e1a] font-mono text-[11px] space-y-1.5">
               {cmdLog.length === 0 ? (
                 <div className="text-slate-500">Type a command below or click a quick command chip above.</div>
               ) : (
@@ -917,19 +917,19 @@ export const OwnProjectsStudio: React.FC = () => {
 
           {inspectorTab === 'io' && activeProject.platform === 'arduino' && (
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs font-mono">
-              <div className="rounded border border-[#1e2d4a] bg-[#090e1a] p-3">
-                <div className="text-[10px] text-slate-500 mb-1.5">SERIAL MONITOR (9600 BAUD)</div>
+              <div className="theme-dark-surface rounded border border-[#1e2d4a] bg-[#090e1a] p-3">
+                <div className="text-[10px] text-slate-400 mb-1.5">SERIAL MONITOR (9600 BAUD)</div>
                 <div className="max-h-24 overflow-y-auto space-y-0.5 text-cyan-300">
                   {ardState.serialLines.length === 0 ? (
-                    <span className="text-slate-600">No serial data yet.</span>
+                    <span className="text-slate-500">No serial data yet.</span>
                   ) : (
                     ardState.serialLines.map((l, i) => <div key={i}>{l}</div>)
                   )}
                 </div>
               </div>
-              <div className="rounded border border-[#1e2d4a] bg-[#064e3b]/30 p-3">
-                <div className="text-[10px] text-emerald-300/70 mb-1.5">LCD 16×2 BUFFER</div>
-                <div className="bg-[#064e3b] border border-emerald-700/60 rounded p-2 text-emerald-200 tracking-wider">
+              <div className="theme-dark-surface rounded border border-emerald-700/60 bg-[#064e3b] p-3">
+                <div className="text-[10px] text-emerald-200/80 mb-1.5">LCD 16×2 BUFFER</div>
+                <div className="bg-[#064e3b] border border-emerald-600/60 rounded p-2 text-emerald-100 tracking-wider">
                   <div className="whitespace-pre">{ardState.lcdLines[0]}</div>
                   <div className="whitespace-pre">{ardState.lcdLines[1]}</div>
                 </div>
@@ -939,13 +939,13 @@ export const OwnProjectsStudio: React.FC = () => {
 
           {inspectorTab === 'io' && activeProject.platform === '8051' && (
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs font-mono">
-              <div className="rounded border border-[#1e2d4a] bg-[#090e1a] p-3">
-                <div className="text-[10px] text-slate-500 mb-1.5">UART TX (SBUF)</div>
+              <div className="theme-dark-surface rounded border border-[#1e2d4a] bg-[#090e1a] p-3">
+                <div className="text-[10px] text-slate-400 mb-1.5">UART TX (SBUF)</div>
                 <div className="text-emerald-300 min-h-[2rem]">{sim8051.uartTx.join(' ') || 'No serial bytes transmitted yet.'}</div>
               </div>
-              <div className="rounded border border-[#1e2d4a] bg-[#064e3b]/30 p-3">
-                <div className="text-[10px] text-emerald-300/70 mb-1.5">LCD 16×2 BUFFER</div>
-                <div className="bg-[#064e3b] border border-emerald-700/60 rounded p-2 text-emerald-200 tracking-wider">
+              <div className="theme-dark-surface rounded border border-emerald-700/60 bg-[#064e3b] p-3">
+                <div className="text-[10px] text-emerald-200/80 mb-1.5">LCD 16×2 BUFFER</div>
+                <div className="bg-[#064e3b] border border-emerald-600/60 rounded p-2 text-emerald-100 tracking-wider">
                   <div className="whitespace-pre">{sim8051.lcdText[0]}</div>
                   <div className="whitespace-pre">{sim8051.lcdText[1]}</div>
                 </div>
